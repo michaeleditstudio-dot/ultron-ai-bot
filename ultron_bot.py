@@ -11,13 +11,13 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeybo
 from google import genai
 import openpyxl
 
-load_dotenv("D:/Jarvis_System/cloud_bot/.env")
-BOT_TOKEN = os.getenv("ULTRON_BOT_TOKEN", "").strip()
+load_dotenv(".env")
+BOT_TOKEN = (os.getenv("ULTRON_BOT_TOKEN") or os.getenv("BOT_TOKEN") or "").strip()
 GEMINI_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0").strip() or 0)
 
-CSV_PATH = "D:/Jarvis_System/cloud_bot/configs/ultron_prices.csv"
-LEADS_XLSX = "D:/Jarvis_System/cloud_bot/exports/ultron_leads.xlsx"
+CSV_PATH = "configs/ultron_prices.csv"
+LEADS_XLSX = "exports/ultron_leads.xlsx"
 KYIV_TZ = ZoneInfo("Europe/Kyiv")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [ULTRON] %(message)s")
@@ -104,7 +104,7 @@ async def cmd_export(message: types.Message):
     if not os.path.exists(LEADS_XLSX):
         await message.answer("📭 Заявок у Excel поки немає.")
         return
-    await message.answer_document(FSInputFile, WebAppInfo(LEADS_XLSX), caption="📊 Актуальна база заявок Ultron AI")
+    await message.answer_document(FSInputFile(LEADS_XLSX), caption="📊 Актуальна база заявок Ultron AI")
 
 @dp.callback_query(F.data == "u_about")
 async def cb_about(call: types.CallbackQuery):
@@ -120,13 +120,13 @@ async def cb_about(call: types.CallbackQuery):
         "• <b>Суворо по вашому прайсу (3 рівні захисту):</b> бот не вигадує цін і не ставить діагнозів — бере цифри з вашої бази, а нестандартні питання миттєво передає живому адміну.\n"
         "• <b>Повний порядок у записах:</b> сам підбирає вільний час, записує клієнта в таблицю/CRM, нагадує про візит і відсікає спам."
     )
-    kb_c = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text="📱 Надіслати мій номер", request_contact=True)],[KeyboardButton(text="⬅️ Назад")]], resize_keyboard=True, one_time_keyboard=True); await call.message.answer("🚀 <b>Тест 7 днів за 0$:</b>\nНатисніть кнопку внизу або напишіть телефон / нік:", parse_mode="HTML", reply_markup=kb_c); return; await call.message.answer(text, parse_mode="HTML", reply_markup=main_kb())
+    await call.message.answer(text, parse_mode="HTML", reply_markup=main_kb())
 
 @dp.callback_query(F.data == "u_prices")
 async def cb_prices(call: types.CallbackQuery):
     awaiting_lead.discard(call.from_user.id)
     await call.answer()
-    kb_c = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text="📱 Надіслати мій номер", request_contact=True)],[KeyboardButton(text="⬅️ Назад")]], resize_keyboard=True, one_time_keyboard=True); await call.message.answer("🚀 <b>Тест 7 днів за 0$:</b>\nНатисніть кнопку внизу або напишіть телефон / нік:", parse_mode="HTML", reply_markup=kb_c); return; await call.message.answer(format_prices_text(), parse_mode="HTML", reply_markup=main_kb())
+    await call.message.answer(format_prices_text(), parse_mode="HTML", reply_markup=main_kb())
 
 @dp.callback_query(F.data == "u_trial")
 async def cb_trial(call: types.CallbackQuery):
@@ -222,5 +222,6 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
 
 
